@@ -72,6 +72,8 @@ La clé xeno-canto (gratuite, sur la page de compte xeno-canto) va dans `.env`, 
 
 Chaque observation est rattachée à sa commune par une jointure spatiale PostGIS, dans la vue `brut.inaturalist_observations_communes`.
 
+La [topographie des données](docs/topographie-des-donnees.md) décrit toutes les sources, en production et prévues : leur format, leur licence, leurs volumes, les flux, et ce qui manque encore.
+
 Les choix techniques sont justifiés dans [docs/decisions](docs/decisions/README.md).
 
 ## Données personnelles (RGPD)
