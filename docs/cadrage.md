@@ -61,7 +61,7 @@ Ce tableau prépare les deux grilles d'entretien d'E1 : une pour ceux qui **prod
 | Service web (API REST) | iNaturalist : observations d'oiseaux | API publique, environ 60 requêtes par minute | ✅ Testée |
 | Service web (API REST) | Biodiv'Sports : zones sensibles pour la faune | API Geotrek v2 publique | ✅ Testée |
 | Service web (API) | Movebank : suivi GPS (par exemple, les cigognes) | API JSON publique, licence propre à chaque étude | ✅ Testée |
-| Service web (API avec clé) | xeno-canto : enregistrements de chants d'oiseaux (suggestion du formateur) | API v3, clé gratuite, licence Creative Commons par enregistrement | 🛠️ Collecte écrite (DE-69), essai réel à faire avec la clé |
+| Service web (API avec clé) | xeno-canto : enregistrements de chants d'oiseaux (suggestion du formateur) | API v3, clé gratuite, licence Creative Commons par enregistrement | ✅ Collecte quotidienne en place (DE-69) |
 | Service web (GraphQL + temps réel) | BirdWeather : détections acoustiques | API GraphQL et abonnement `newDetection` | ➖ Facultatif (temps réel hors périmètre), licence à confirmer |
 | Scraping | Une page sous licence ouverte (par exemple Wikipédia), pour enrichir les espèces | Scraping HTML | 🔎 Page à choisir |
 | Fichier | Extraction Faune-France (CSV), sinon téléchargement GBIF ; référentiels TAXREF et liste rouge | Fichiers | ⏳ Selon la réponse de la LPO |
@@ -161,7 +161,7 @@ Ce schéma est généré par du code avec la librairie `diagrams` : [generer_vue
   - aucun nom d'observateur n'est stocké ;
   - les coordonnées des stations BirdWeather (souvent chez des particuliers) sont arrondies ;
   - les localisations des espèces sensibles sont floutées, en s'appuyant sur les zones Biodiv'Sports ;
-  - un registre des traitements est tenu (C11).
+  - un [registre des traitements](rgpd/registre-des-traitements.md) et une [procédure de tri](rgpd/procedure-de-tri.md) sont tenus (C11).
 - **Licences :** seules les données sous licence compatible sont conservées. Pour iNaturalist, ce sont CC0, CC BY, CC BY-SA, CC BY-NC et CC BY-NC-SA, soit 56 % des observations. Chaque source est citée.
 - **Limites d'appel :** on respecte les limites de chaque API, avec un cache et des reprises sur erreur.
 

@@ -74,6 +74,15 @@ Chaque observation est rattachée à sa commune par une jointure spatiale PostGI
 
 Les choix techniques sont justifiés dans [docs/decisions](docs/decisions/README.md).
 
+## Données personnelles (RGPD)
+
+Le projet ne stocke aucun nom d'observateur. Les observations restent pourtant des données personnelles indirectes : le lien vers la source permet de retrouver leur auteur. Deux documents décrivent comment elles sont protégées :
+
+- le [registre des traitements](docs/rgpd/registre-des-traitements.md) : finalité, base légale, données gardées et écartées, durée de conservation, sécurité ;
+- la [procédure de tri](docs/rgpd/procedure-de-tri.md) : les contrôles automatiques et manuels, et leur fréquence.
+
+Pour faire retirer une observation, il suffit de la supprimer sur iNaturalist ou xeno-canto : elle disparaît du projet au contrôle mensuel suivant.
+
 ## Qualité du code et CI/CD
 
 ### Avant chaque commit (pre-commit)
