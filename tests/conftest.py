@@ -14,6 +14,7 @@ import pytest
 from psycopg import sql
 
 from oiseaux.base_de_donnees import connecter, executer_script
+from oiseaux.ingestion import referentiels_especes
 from oiseaux.ingestion.communes import preparer_base
 
 
@@ -60,8 +61,10 @@ def connexion(base_de_test: str) -> Iterator[psycopg.Connection]:
     with connecter(dbname=base_de_test) as connexion:
         preparer_base(connexion)
         executer_script(connexion, "brut/xeno_canto_enregistrements.sql")
+        referentiels_especes.preparer_base(connexion)
         connexion.execute(
-            "TRUNCATE brut.inaturalist_observations, brut.xeno_canto_enregistrements, ref.communes"
+            "TRUNCATE brut.inaturalist_observations, brut.xeno_canto_enregistrements, "
+            "ref.communes, ref.taxref, ref.liste_rouge"
         )
         connexion.commit()
         yield connexion

@@ -29,8 +29,9 @@ Le RGPD s'applique donc. On le traite comme tel plutôt que de considérer les d
 | T3 | Comptes d'accès à la plateforme (Airflow, base, future API) | Identifiant, nom, adresse e-mail, journaux de connexion | ✅ En place (Airflow), 🛠️ API à venir |
 | T4 | Entretiens métier (E1) | Rôle, propos recueillis, enregistrement audio temporaire | 🛠️ À venir |
 | — | Référentiel des communes (geo.api.gouv.fr) | **Aucune** : contours administratifs | Hors registre, cité pour mémoire |
+| — | Référentiels TAXREF et liste rouge (INPN, PatriNat) | **Aucune** : noms d'espèces et statuts de menace | Hors registre, cité pour mémoire |
 
-Les sources prévues (GBIF, scraping, fichiers TAXREF et liste rouge, Biodiv'Sports, Movebank) seront ajoutées au registre **avant** leur mise en production, comme le prévoit la procédure de tri.
+Les sources prévues (GBIF, scraping, Biodiv'Sports, Movebank) seront ajoutées au registre **avant** leur mise en production, comme le prévoit la procédure de tri.
 
 ---
 

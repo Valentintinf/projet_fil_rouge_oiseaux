@@ -25,10 +25,11 @@ Le besoin, le périmètre et l'architecture sont décrits dans [docs/cadrage.md]
    docker compose up -d
    ```
 
-4. Charger le référentiel des communes, puis lancer une collecte :
+4. Charger les référentiels, puis lancer une collecte :
 
    ```bash
    python -m oiseaux.ingestion.communes                    # 534 communes de Gironde
+   python -m oiseaux.ingestion.referentiels_especes        # TAXREF et liste rouge (90 Mo à télécharger)
    python -m oiseaux.ingestion.inaturalist --pages-max 2   # essai rapide : 400 observations
    python -m oiseaux.ingestion.inaturalist                 # collecte incrémentale complète
    ```
@@ -48,6 +49,7 @@ Les collectes sont planifiées par Airflow 3.3, qui tourne dans Docker avec le r
 | `collecte_inaturalist` | Tous les jours | Collecte incrémentale des observations iNaturalist |
 | `collecte_xeno_canto` | Tous les jours | Collecte incrémentale des enregistrements xeno-canto |
 | `referentiel_communes` | Tous les mois | Rechargement des communes de Gironde |
+| `referentiel_especes` | Tous les ans, le 1er février | Rechargement de TAXREF et de la liste rouge des oiseaux |
 
 Démarrage, après avoir rempli les variables `AIRFLOW_*` du `.env` :
 
@@ -67,6 +69,10 @@ docker compose up -d --build
 | iNaturalist : observations d'oiseaux en Gironde (licences réutilisables uniquement) | `oiseaux.ingestion.inaturalist` | `brut.inaturalist_observations` | Incrémentale (`updated_since`) |
 | geo.api.gouv.fr : communes de Gironde, avec leur contour et leur intercommunalité | `oiseaux.ingestion.communes` | `ref.communes` | Rechargement complet |
 | xeno-canto : enregistrements de chants d'oiseaux en Gironde (API v3 avec clé, métadonnées et lien vers le son) | `oiseaux.ingestion.xeno_canto` | `brut.xeno_canto_enregistrements` | Incrémentale (`since:`) |
+| TAXREF v18 (MNHN) : noms des oiseaux de France, synonymes compris, chacun relié à son nom de référence (fichier texte tabulé dans une archive ZIP) | `oiseaux.ingestion.referentiels_especes` | `ref.taxref` | Rechargement complet, chaque année |
+| BDC Statuts v18 (PatriNat) : liste rouge nationale des oiseaux de France métropolitaine, par saison (fichier CSV dans une archive ZIP) | `oiseaux.ingestion.referentiels_especes` | `ref.liste_rouge` | Rechargement complet, chaque année |
+
+TAXREF et la BDC Statuts sont publiés sous Licence Ouverte Etalab : la source doit être citée. La table `ref.liste_rouge` garde la référence de chaque liste, dans la colonne `citation`.
 
 La clé xeno-canto (gratuite, sur la page de compte xeno-canto) va dans `.env`, sous le nom `XENO_CANTO_API_KEY`. Elle ne doit jamais apparaître dans Git.
 
