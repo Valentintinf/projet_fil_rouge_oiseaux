@@ -148,7 +148,7 @@ Ce schéma est généré par du code avec la librairie `diagrams` : [generer_vue
 | Orchestration | Airflow 3.3, en local (Docker, LocalExecutor) | Standard du métier, compatible Python 3.14 et dbt ([fiche 0002](decisions/0002-orchestrateur.md)) | ✅ Décidé |
 | Base opérationnelle et entrepôt | PostgreSQL + dbt | Demandé dans la formation, gère les SCD | ✅ Décidé |
 | Données géographiques | PostGIS + référentiel des communes (geo.api.gouv.fr) | Rattacher chaque observation à sa commune en SQL ([fiche 0001](decisions/0001-postgis.md)) | ✅ Décidé |
-| Big data | Spark SQL sur le snapshot GBIF (253 Go de Parquet, plusieurs milliards d'occurrences) | Validé par le formateur. Couvre C8 et C9. Pas de crédit cloud fourni : exécution prévue en local, en lisant directement le bucket public. | ✅ Décidé (fiche 0003 à écrire) |
+| Big data | Spark SQL sur le snapshot GBIF (253 Go de Parquet, plusieurs milliards d'occurrences) | Validé par le formateur. Couvre C8 et C9. Pas de crédit cloud fourni : exécution prévue en local, en lisant directement le bucket public. | ✅ Décidé ([fiche 0003](decisions/0003-spark-sql-gbif.md)) |
 | Data lake | Stockage objet compatible S3 (par exemple MinIO), en Parquet | Tourne en local avec Docker | ➖ Facultatif (E7 sur le brief du formateur) |
 | Temps réel | Consommateur Python ; file de messages (Kafka ou Redpanda) si besoin | Abonnement BirdWeather et sondage de Movebank | ➖ Facultatif (E7 sur le brief du formateur) |
 | Catalogue | À choisir après comparaison | OpenMetadata, DataHub, etc. | ➖ Facultatif (E7 sur le brief du formateur) |
