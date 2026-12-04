@@ -74,7 +74,7 @@ Volumes mesurés le 04/12/2026 :
 
 | Table | Lignes | Première date | Dernière date | Remarque |
 | --- | --- | --- | --- | --- |
-| `brut.inaturalist_observations` | 13 210 | 01/01/1970 ⚠️ | 05/11/2026 | La première date est presque sûrement une erreur (voir section 6) |
+| `brut.inaturalist_observations` | 13 210 | 01/01/1970 ⚠️ | 05/11/2026 | Les dates du 01/01/1970 sont des dates absentes, nettoyées depuis (voir section 6). Après nettoyage, la vraie première date est en juillet 1980. |
 | `brut.xeno_canto_enregistrements` | 497 | 22/10/2009 | 27/10/2026 | Dates d'enregistrement ; les dates incomplètes à la source sont laissées vides |
 | `ref.communes` | 534 | — | — | Dont 28 communes de Bordeaux Métropole |
 
@@ -142,7 +142,7 @@ Les cinq types sont exigés ensemble pour valider C8.
 
 | Constat | Conséquence | Action |
 | --- | --- | --- |
-| Au moins une observation iNaturalist datée du 01/01/1970 | 1970 est la date « zéro » de nombreux systèmes : c'est probablement une date absente ou mal saisie, pas une vraie observation. Elle fausserait les tendances. | Compter les observations antérieures à 2000, les examiner, et ajouter une règle de nettoyage (ticket C10, DE-36) |
+| Des observations iNaturalist datées du 01/01/1970 | Analyse du 04/12/2026 : 3 observations, publiées le même soir (21/08/2026) en 2 minutes, toutes à minuit UTC pile. C'est la date « zéro » des systèmes informatiques, signe d'une date absente (photos sans date). À côté, 4 observations de juillet 1980, publiées en 2014, sont des carnets anciens saisis plus tard : elles sont plausibles. | ✅ Règle de nettoyage dans la collecte (DE-36) : les dates impossibles sont vidées (le 01/01/1970 à minuit UTC, ou une date postérieure à la publication), mais l'observation est gardée. Les dates anciennes plausibles sont conservées ; la période 2015-2025 sera filtrée dans l'entrepôt. |
 | Aucune collecte depuis le 05/11/2026 | Les conteneurs étaient arrêtés. La collecte incrémentale rattrapera le retard au prochain lancement, mais la base n'est pas à jour. | Relancer Airflow ; à terme, une alerte si aucune collecte n'a réussi depuis 2 jours |
 | Pas de mesure de l'effort d'observation | Les tendances peuvent refléter le nombre d'observateurs plutôt que les oiseaux | Le dire dans les indicateurs, et poser la question en entretien E1 |
 | Noms d'espèces différents d'une source à l'autre (nom anglais pour xeno-canto, nom français pour iNaturalist) | Impossible de compter les espèces sans référentiel commun | Rapprocher les noms scientifiques avec TAXREF |
