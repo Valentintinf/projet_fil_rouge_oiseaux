@@ -6,6 +6,7 @@ Chaque choix technique important a sa fiche : le contexte, les options comparée
 | --- | --- | --- | --- |
 | [0001](0001-postgis.md) | Rattacher les observations aux communes avec PostGIS | ✅ Acceptée | 06/11/2026 |
 | [0002](0002-orchestrateur.md) | Orchestrer les collectes et les transformations avec Airflow | ✅ Acceptée | 06/11/2026 |
+| [0003](0003-spark-sql-gbif.md) | Extraire les données GBIF avec Spark SQL, en local | ✅ Acceptée | 04/12/2026 |
 
 ## Modèle
 
