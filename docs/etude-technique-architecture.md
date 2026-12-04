@@ -38,10 +38,10 @@ Bordeaux Métropole, par sa Direction Nature et biodiversité, veut savoir **dan
 
 | N° | Fonction | Pour qui | Priorité | Statut |
 | --- | --- | --- | --- | --- |
-| BF1 | Collecter automatiquement les observations de plusieurs sources : API, fichiers, page web, système big data | Équipe data | Indispensable | 🟡 3 sources sur 7 |
+| BF1 | Collecter automatiquement les observations de plusieurs sources : API, fichiers, page web, système big data | Équipe data | Indispensable | 🟡 4 sources sur 7 |
 | BF2 | Protéger les données dès la collecte : retirer les données personnelles directes, filtrer les licences, arrondir les coordonnées | DPO, observateurs | Indispensable | ✅ |
 | BF3 | Rattacher chaque observation à sa commune, et repérer celles de la métropole | Chargé de mission | Indispensable | ✅ pour iNaturalist |
-| BF4 | Harmoniser les noms d'espèces et retirer les doublons entre sources | Data analyst | Indispensable | 🛠️ DE-33, DE-36 |
+| BF4 | Harmoniser les noms d'espèces et retirer les doublons entre sources | Data analyst | Indispensable | 🟡 Référentiel TAXREF prêt (DE-33) ; rapprochement à faire (DE-36) |
 | BF5 | Calculer les indicateurs par commune et par année : nombre d'espèces, tendance 2015-2025, espèces menacées | Chargé de mission, élus | Indispensable | 🛠️ E5 |
 | BF6 | Exposer les indicateurs par une API documentée | Applications de la métropole | Indispensable | 🛠️ DE-38 |
 | BF7 | Restituer les indicateurs dans un tableau de bord accessible | Chargé de mission, élus, services | Indispensable | 🛠️ DE-45 |
@@ -206,7 +206,7 @@ La matrice qualifie chaque flux de données du projet. Les flux F11 à F13 ne po
 | F2 | API xeno-canto v3 → `brut.xeno_canto_enregistrements` | Métadonnées d'enregistrements : espèce, date, lieu, type de son, licence, liens | HTTPS, REST, JSON | Entrant | Chaque nuit, incrémental | 497 lignes ; aucun fichier son | Personnelles indirectes (T2) | Clé d'API dans `.env`, masquée dans les messages d'erreur ; une requête par seconde au plus | Licences ND écartées, minimisation, arrondi, insertion ou mise à jour | ✅ |
 | F3 | geo.api.gouv.fr → `ref.communes` | Communes de Gironde : code INSEE, nom, intercommunalité, population, contour | HTTPS, REST, GeoJSON | Entrant | Chaque mois, rechargement complet | 534 communes | Aucune | API publique, sans compte | Contour converti en géométrie PostGIS | ✅ |
 | F4 | Bucket S3 de GBIF → Spark → `brut.gbif_occurrences` | Occurrences d'oiseaux en Gironde, 2015-2025 | S3 (`s3a`, HTTPS), Parquet | Entrant | Chaque trimestre | Lecture : les colonnes utiles d'un instantané de 253 Go ; extrait : quelques Mo | Personnelles indirectes (fiche à ajouter au registre) | Lecture anonyme, aucune écriture | Filtres en Spark SQL, jeu iNaturalist écarté | 🛠️ DE-34 |
-| F5 | Site de l'INPN → `ref.taxref`, `ref.liste_rouge` | Référentiel des espèces, statuts de menace | HTTPS, fichier texte tabulé et CSV | Entrant | Chaque année, à chaque nouvelle version | Quelques centaines de milliers de lignes 🔎 | Aucune | Téléchargement public | Chargement, normalisation des noms | 🛠️ DE-33 |
+| F5 | Sites de l'INPN et de PatriNat → `ref.taxref`, `ref.liste_rouge` | Noms des oiseaux, synonymes compris ; statuts de menace par saison | HTTPS, archives ZIP : texte tabulé et CSV | Entrant | Chaque année, le 1er février, rechargement complet | Archives de 58 et 33 Mo ; 6 451 noms et 917 statuts gardés | Aucune | Téléchargement public, sans compte ; archive refusée si elle n'est pas un ZIP ou dépasse 500 Mo | Oiseaux seulement, liste nationale de métropole, chargement en une transaction | ✅ DE-33 |
 | F6 | Page web → `ref.fiches_especes` | Description, lien de la photo, licence | HTTPS, HTML | Entrant | Ponctuel | Une page par espèce observée | Aucune | Respect du `robots.txt` et des conditions d'utilisation ; une requête par seconde au plus | Extraction des champs utiles | 🛠️ DE-32 |
 | F7 | API Biodiv'Sports → `ref.zones_sensibles` | Contours et périodes des zones sensibles | HTTPS, REST, GeoJSON | Entrant | Chaque mois 🔎 | Quelques dizaines de zones 🔎 | Pas de données personnelles, mais sensibles pour la faune | API publique | Conversion en géométrie | 🛠️ DE-30 |
 | F8 | `brut` et `ref` → entrepôt | Observations unifiées, dimensions | SQL, dans PostgreSQL | Interne | Chaque nuit, après les collectes | Celle de la zone brute | Personnelles indirectes | Réseau Docker interne ; seul le rôle de dbt écrit dans l'entrepôt | Modèles dbt testés : noms TAXREF, doublons, période | 🛠️ E5 |
@@ -346,7 +346,7 @@ Cette section est la **représentation opérationnelle** : qui fait tourner le s
 | Chaque semaine | Purge des journaux (P7) ; veille Airflow d'une heure | Automatique ; data engineer | DAG ; fiche de veille | 🛠️ ; ✅ |
 | Chaque mois | Référentiel des communes ; réconciliation avec les sources (P3) ; contrôle des données personnelles (P6) ; mise à jour des dépendances | Automatique ; data engineer | DAG ; requête de contrôle ; Dependabot | ✅ ; 🛠️ |
 | Chaque trimestre | Extraction GBIF ; revue des comptes (P8) ; revue du registre (P10) ; test de restauration d'une sauvegarde | Data engineer ; DPO | Spark ; procédures | 🛠️ |
-| Chaque année | Nouvelles versions de TAXREF et de la liste rouge | Data engineer | Rechargement des référentiels | 🛠️ |
+| Chaque année | Nouvelles versions de TAXREF et de la liste rouge : mettre à jour l'adresse de TAXREF, puis recharger | Automatique, le 1er février ; data engineer | DAG `referentiel_especes` | ✅ |
 | À la demande | Demande d'effacement ou d'opposition (P5) ; incident | DPO, data engineer | Procédure de tri | 📄 Rédigée |
 
 Le guide d'exploitation détaillera ces gestes au sprint 6 (DE-46). Pour l'instant, le [README](../README.md) donne les commandes de démarrage.

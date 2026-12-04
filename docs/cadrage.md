@@ -66,7 +66,7 @@ Ce tableau prépare les deux grilles d'entretien d'E1 : une pour ceux qui **prod
 | Service web (API avec clé) | xeno-canto : enregistrements de chants d'oiseaux (suggestion du formateur) | API v3, clé gratuite, licence Creative Commons par enregistrement | ✅ Collecte quotidienne en place (DE-69) |
 | Service web (GraphQL + temps réel) | BirdWeather : détections acoustiques | API GraphQL et abonnement `newDetection` | ➖ Facultatif (temps réel hors périmètre), licence à confirmer |
 | Scraping | Une page sous licence ouverte (par exemple Wikipédia), pour enrichir les espèces | Scraping HTML | 🔎 Page à choisir |
-| Fichier | Extraction Faune-France (CSV), sinon téléchargement GBIF ; référentiels TAXREF et liste rouge | Fichiers | ⏳ Selon la réponse de la LPO |
+| Fichier | Référentiels TAXREF et liste rouge (archives ZIP de l'INPN et de PatriNat) ; en plus, l'extraction Faune-France (CSV) si la LPO répond | Fichiers | ✅ TAXREF et liste rouge (DE-33) ; ⏳ Faune-France selon la réponse de la LPO |
 | Base de données | Base PostgreSQL opérationnelle du projet | SQL | ✅ |
 | Système big data | Snapshot GBIF en Parquet, traité avec Spark | Parquet + Spark | ✅ Validé par le formateur (06/11/2026) |
 
