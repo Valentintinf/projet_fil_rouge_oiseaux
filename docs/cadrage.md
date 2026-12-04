@@ -74,6 +74,8 @@ Ce tableau prépare les deux grilles d'entretien d'E1 : une pour ceux qui **prod
 
 ## 6. L'architecture cible
 
+> Le dossier d'architecture complet (environnements, matrice des flux, exploitation, sécurité, RGESN, risques et coûts) est dans l'[étude technique d'architecture](etude-technique-architecture.md).
+
 ### 6.1 Vue métier
 
 Pour un public non technique (élus, LPO, jury d'E1 à E3) : qui produit la donnée, ce que fait la plateforme et à quelles décisions elle sert.

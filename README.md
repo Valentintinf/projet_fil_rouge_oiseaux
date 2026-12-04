@@ -74,7 +74,7 @@ Chaque observation est rattachée à sa commune par une jointure spatiale PostGI
 
 La [topographie des données](docs/topographie-des-donnees.md) décrit les données nécessaires et disponibles, en quatre parties : le glossaire métier et les métadonnées des sources, les modèles de données et leur stockage, les traitements et les flux, puis les accès et les conditions d'utilisation. Elle liste aussi ce qui manque encore.
 
-Les choix techniques sont justifiés dans [docs/decisions](docs/decisions/README.md).
+Les choix techniques sont justifiés dans [docs/decisions](docs/decisions/README.md). L'[étude technique d'architecture](docs/etude-technique-architecture.md) les rassemble avec le reste du dossier d'architecture : besoins, représentations fonctionnelle, applicative et d'infrastructure, matrice des flux, exploitation, sécurité et RGPD, accessibilité, écoconception (RGESN), risques et coûts.
 
 ## Données personnelles (RGPD)
 
