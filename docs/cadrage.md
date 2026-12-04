@@ -56,6 +56,8 @@ Ce tableau prépare les deux grilles d'entretien d'E1 : une pour ceux qui **prod
 
 ## 5. Les sources, par type exigé par C8
 
+> Le détail de chaque source (format, licence, volumes, flux, écarts) est dans la [topographie des données](topographie-des-donnees.md).
+
 | Type exigé (C8) | Source | Accès | Statut |
 | --- | --- | --- | --- |
 | Service web (API REST) | iNaturalist : observations d'oiseaux | API publique, environ 60 requêtes par minute | ✅ Testée |
