@@ -12,6 +12,12 @@ Choix de conception :
   3 décimales, soit environ 100 m.
 - Respect de l'API : une requête par seconde au plus, et nouvelles tentatives avec un délai
   croissant en cas d'erreur 429 ou 5xx.
+- Nettoyage des dates (C10) : deux sortes de dates impossibles sont vidées, sans écarter
+  l'observation. La première est le 01/01/1970 à minuit UTC, qui est la date « zéro » des
+  systèmes informatiques et signale une date absente (souvent une photo sans date EXIF).
+  La seconde est une date postérieure à la publication de l'observation. Les dates
+  anciennes mais plausibles (par exemple des carnets de 1980 saisis en 2014) sont gardées :
+  la période d'étude (2015-2025) est filtrée plus tard, dans l'entrepôt.
 
 Lancement : ``python -m oiseaux.ingestion.inaturalist --help``
 """
@@ -20,7 +26,7 @@ import argparse
 import logging
 import time
 from collections.abc import Callable, Iterator
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import psycopg
@@ -36,6 +42,10 @@ PAUSE_ENTRE_REQUETES_S = 1.0
 TENTATIVES_MAX = 5
 CODES_A_REESSAYER = (429, 500, 502, 503, 504)
 DECIMALES_COORDONNEES = 3
+DATE_SENTINELLE = "1970-01-01"
+INSTANT_ZERO = datetime(1970, 1, 1, tzinfo=UTC)
+# Un jour de marge : la date d'observation est locale, la date de publication est en UTC.
+MARGE_PUBLICATION = timedelta(days=1)
 USER_AGENT = (
     "oiseaux-gironde/0.1 (projet pedagogique; "
     "+https://github.com/Valentintinf/projet_fil_rouge_oiseaux)"
@@ -147,14 +157,29 @@ def est_reutilisable(observation: Observation) -> bool:
     return observation.get("license_code") in LICENCES
 
 
+def est_date_impossible(observation: Observation) -> bool:
+    """Repère une date d'observation qui ne peut pas être vraie (voir l'en-tête du module)."""
+    observe_le = observation.get("observed_on")
+    if not observe_le:
+        return False
+    heure = observation.get("time_observed_at")
+    if observe_le == DATE_SENTINELLE and (
+        not heure or datetime.fromisoformat(heure) == INSTANT_ZERO
+    ):
+        return True
+    publie_le = datetime.fromisoformat(observation["created_at"]).date()
+    return date.fromisoformat(observe_le) > publie_le + MARGE_PUBLICATION
+
+
 def transformer(observation: Observation) -> dict[str, Any]:
     """Garde uniquement les champs utiles et sans donnée personnelle."""
     taxon = observation.get("taxon") or {}
     longitude, latitude = (observation.get("geojson") or {}).get("coordinates") or (None, None)
+    date_valide = not est_date_impossible(observation)
     return {
         "id": observation["id"],
-        "observe_le": observation.get("observed_on"),
-        "observe_a": observation.get("time_observed_at"),
+        "observe_le": observation.get("observed_on") if date_valide else None,
+        "observe_a": observation.get("time_observed_at") if date_valide else None,
         "cree_le": observation["created_at"],
         "mis_a_jour_le": observation["updated_at"],
         "taxon_id": taxon.get("id"),
@@ -203,10 +228,12 @@ def executer(*, pages_max: int | None = None, complet: bool = False) -> int:
         total = 0
         lot: list[dict[str, Any]] = []
         ignorees = 0
+        dates_videes = 0
         for observation in extraire(session, depuis=depuis, pages_max=pages_max):
             if not est_reutilisable(observation):
                 ignorees += 1
                 continue
+            dates_videes += est_date_impossible(observation)
             lot.append(transformer(observation))
             if len(lot) >= TAILLE_PAGE:
                 total += charger(connexion, lot)
@@ -214,7 +241,12 @@ def executer(*, pages_max: int | None = None, complet: bool = False) -> int:
                 lot = []
         total += charger(connexion, lot)
 
-    journal.info("Terminé : %s observations chargées, %s ignorées (licence)", total, ignorees)
+    journal.info(
+        "Terminé : %s observations chargées, %s ignorées (licence), %s dates impossibles vidées",
+        total,
+        ignorees,
+        dates_videes,
+    )
     return total
 
 

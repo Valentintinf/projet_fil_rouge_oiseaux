@@ -106,6 +106,51 @@ def test_transformer_accepte_une_observation_sans_taxon_ni_coordonnees() -> None
 
 
 @pytest.mark.parametrize(
+    ("observe_le", "observe_a", "attendu"),
+    [
+        # Date « zéro » des systèmes informatiques : date absente (cas réel, août 2026)
+        ("1970-01-01", "1970-01-01T00:00:00+00:00", True),
+        ("1970-01-01", "1970-01-01T01:00:00+01:00", True),
+        ("1970-01-01", None, True),
+        # Le 01/01/1970 avec une vraie heure : on ne peut pas trancher, on garde
+        ("1970-01-01", "1970-01-01T09:30:00+01:00", False),
+        # Carnets anciens saisis plus tard (cas réel : observation 611995, publiée en 2014)
+        ("1980-07-20", None, False),
+        # Postérieure à la publication du 07/04/2014 : impossible
+        ("2014-04-10", None, True),
+        # Le lendemain de la publication : toléré (date locale contre date UTC)
+        ("2014-04-08", None, False),
+        (None, None, False),
+    ],
+)
+def test_est_date_impossible(observe_le: str | None, observe_a: str | None, attendu: bool) -> None:
+    observation = {**OBSERVATION, "observed_on": observe_le, "time_observed_at": observe_a}
+
+    assert inaturalist.est_date_impossible(observation) is attendu
+
+
+def test_transformer_vide_une_date_impossible_mais_garde_l_observation() -> None:
+    observation = {
+        **OBSERVATION,
+        "observed_on": "1970-01-01",
+        "time_observed_at": "1970-01-01T00:00:00+00:00",
+    }
+
+    ligne = inaturalist.transformer(observation)
+
+    assert ligne["id"] == 611995
+    assert ligne["observe_le"] is None
+    assert ligne["observe_a"] is None
+    assert ligne["nom_scientifique"] == "Luscinia svecica"
+
+
+def test_transformer_garde_une_date_ancienne_plausible() -> None:
+    ligne = inaturalist.transformer(OBSERVATION)
+
+    assert ligne["observe_le"] == "1980-07-20"
+
+
+@pytest.mark.parametrize(
     ("licence", "attendu"),
     [("cc-by", True), ("cc0", True), ("cc-by-nc-nd", False), (None, False)],
 )
