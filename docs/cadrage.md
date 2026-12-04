@@ -56,7 +56,7 @@ Ce tableau prépare les deux grilles d'entretien d'E1 : une pour ceux qui **prod
 
 ## 5. Les sources, par type exigé par C8
 
-> Le détail de chaque source (format, licence, volumes, flux, écarts) est dans la [topographie des données](topographie-des-donnees.md).
+> Le détail de chaque source (format, licence, volumes, modèle de données, flux, conditions d'accès, écarts) est dans la [topographie des données](topographie-des-donnees.md), avec le glossaire métier du projet.
 
 | Type exigé (C8) | Source | Accès | Statut |
 | --- | --- | --- | --- |
